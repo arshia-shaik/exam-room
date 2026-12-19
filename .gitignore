@@ -1,0 +1,7 @@
+node_modules/
+__pycache__/
+runs/*.jsonl
+.DS_Store
+
+# private call notes (names the audience); never commit
+CALL_PREP.md

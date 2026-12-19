@@ -1,0 +1,17 @@
+# Medical-legal exam note template (demo; not a legal form)
+name: qme_exam
+sections:
+  - {id: history, title: History as Given by Patient}
+  - {id: complaints, title: Current Complaints and Pain Scores}
+  - {id: observation, title: Observation and Gait}
+  - {id: rom, title: Range of Motion, format: table, columns: [region, motion, degrees, side, normal]}
+  - {id: strength, title: Strength}
+  - {id: reflexes, title: Reflexes}
+  - {id: sensation, title: Sensation}
+  - {id: special_tests, title: Special Tests}
+  - {id: work_status, title: Work Status and Restrictions Discussed}
+  # Physician-only: never auto-filled
+  - {id: impression, title: Impression, physician_only: true}
+  - {id: impairment, title: Impairment, physician_only: true}
+  - {id: causation, title: Causation, physician_only: true}
+  - {id: apportionment, title: Apportionment, physician_only: true}

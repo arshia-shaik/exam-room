@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exam Room · ambient scribe for medical-legal evaluations</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M8 3.5H4.5v17H8M16 3.5h3.5v17H16%22 fill=%22none%22 stroke=%22%231c1d1f%22 stroke-width=%221.8%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22 fill=%22%23b3261e%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>/*CSS*/</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="g-acc" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#14b8a6"/><stop offset=".55" stop-color="#3b82f6"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient>
+  <linearGradient id="g-warn" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#f97316"/></linearGradient>
+</defs></svg>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<header class="top">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3.5H4.5v17H8M16 3.5h3.5v17H16" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.8" class="mark-dot"/></svg>
+    <span class="wm">Exam Room</span>
+  </div>
+  <div class="seg" id="scen" role="group" aria-label="Exam type">
+    <button data-sc="lumbar">Lumbar</button><button data-sc="shoulder">Shoulder</button><button data-sc="knee">Knee</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="modes" role="group" aria-label="Session mode">
+    <button class="mode" id="play"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.2v7.6L8.6 5z" fill="currentColor"/></svg><span>Play demo</span></button>
+    <button class="mode hero" id="rp"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="1" width="4" height="6.5" rx="2" fill="currentColor"/><path d="M2.2 6a3.8 3.8 0 0 0 7.6 0M6 9.8V11.4" fill="none" stroke="currentColor" stroke-width="1.2"/></svg><span>Be the patient</span></button>
+    <button class="mode" id="live"><i class="dot"></i><span>Live mic</span></button>
+  </div>
+  <span class="clock"><span id="rec" class="rec"></span><span id="clock">00:00</span></span>
+  <div class="hstat" id="hstat" data-tip="Live pipeline: audio → speech → context → extract → verify → note. Open Director's cut (D) for every event."><i></i><span id="hstat-t">Ready · waiting for speech</span></div>
+  <div class="tools">
+    <button class="ib" id="homebtn" data-tip="Physician workspace: today's schedule, signatures, connections (H)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 7.2L8 2.5l5.5 4.7V13a.8.8 0 0 1-.8.8H9.8V10H6.2v3.8H3.3a.8.8 0 0 1-.8-.8z"/></svg></button>
+    <button class="kbtn" id="kbtn"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2L13.5 13.5"/></svg><span>Search or run…</span><kbd>Ctrl K</kbd></button>
+    <button class="ib" id="voice" data-tip="Voice for the demo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 6h2.4L8.5 3v10L4.9 10H2.5z"/><path class="w" d="M11 5.4a3.6 3.6 0 0 1 0 5.2M12.8 3.6a6 6 0 0 1 0 8.8"/><path class="x" d="M11 6l3.5 4M14.5 6L11 10"/></svg></button>
+    <button class="ib" id="report" data-tip="Draft report section (G)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.8h5.5l3 3v9.4H4z"/><path d="M9.5 1.8v3h3M6 8h4.5M6 10.6h4.5"/></svg></button>
+    <button class="ib" id="chartsbtn" data-tip="Patient charts: find a chart, see visits, start a follow-up (C)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="2" width="11" height="12" rx="1.5"/><path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3"/></svg></button>
+    <button class="ib" id="graphbtn" data-tip="Provenance graph (V)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="4" r="1.6"/><circle cx="3.5" cy="12" r="1.6"/><circle cx="12.5" cy="8" r="1.6"/><path d="M5.1 4c3.6 0 3.4 4 5.8 4M5.1 12c3.6 0 3.4-4 5.8-4"/></svg></button>
+    <span class="menuwrap"><button class="ib" id="export" data-tip="Export: JSON, FHIR R4, audit chain"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M5 7.2L8 10.2l3-3M3 13.5h10"/></svg></button>
+      <div class="menu" id="exportMenu" hidden>
+        <button id="ex-json"><b>Exam note</b><span>JSON with evidence spans and review flags</span></button>
+        <button id="ex-fhir"><b>FHIR R4 Bundle</b><span>Observations + DocumentReference + Provenance</span></button>
+        <button id="ex-audit"><b>Audit chain</b><span>Every event, SHA-256 hash-linked</span></button>
+      </div></span>
+    <button class="ib" id="handsbtn" data-tip="Gesture control: hands-free review with on-device hand tracking (W)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 8V3.2a1 1 0 0 1 2 0V7.5M7.5 7V2.4a1 1 0 0 1 2 0V7M9.5 7V3.4a1 1 0 0 1 2 0V9c0 2.8-1.8 5-4.4 5-1.8 0-2.8-.8-3.8-2.3L2 9.1a1 1 0 0 1 1.6-1.1L5.5 10"/></svg></button>
+    <button class="ib" id="dc" data-tip="Director's cut: event log + audit chain (D)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.6"/><path d="M5 6.8l2 1.6-2 1.6M8.6 10.1h2.6"/></svg></button>
+    <button class="ib" id="helpbtn" data-tip="Keyboard shortcuts (?)"><b>?</b></button>
+  </div>
+</header>
+
+<nav class="pipe" aria-label="Processing pipeline">
+  <div class="rail" id="rail"></div>
+  <div class="stg" data-stg="src"><i class="nd"></i><span>Audio</span><b id="src-t">idle</b></div>
+  <div class="stg" data-stg="asr"><i class="nd"></i><span>Speech → text</span><b>–</b></div>
+  <div class="stg" data-stg="ctx"><i class="nd"></i><span>Dialogue context</span><b>–</b></div>
+  <div class="stg" data-stg="ex"><i class="nd"></i><span>Extract</span><b>–</b></div>
+  <div class="stg" data-stg="ver"><i class="nd"></i><span>Verify</span><b>–</b></div>
+  <div class="stg out" data-stg="out"><i class="nd"></i><span>Placed in note</span><b id="pipe-route">Waiting for speech…</b></div>
+</nav>
+
+<section class="home" id="home" hidden></section>
+<div class="handbox" id="handbox" hidden>
+  <div class="hb-v"><video id="hand-v" playsinline muted></video><canvas id="hand-c"></canvas><div class="hb-g" id="hand-g"></div></div>
+  <div class="hb-f"><span id="hand-st">Loading…</span><button id="hand-x" aria-label="Turn off gesture control">×</button></div>
+  <div class="hb-k"><span><b>Palm, hold</b> privacy pause</span><span><b>Point</b> set side</span><span><b>Thumb up / down</b> confirm / reject</span><span><b>Swipe</b> move · <b>Pinch</b> replay</span></div>
+</div>
+<main class="main" id="main">
+  <section class="panel tpanel">
+    <div class="ph">
+      <span class="pt">Transcript</span>
+      <span class="sidechip" id="sidechip" hidden></span><span class="listen" id="listen"><span class="meter"><i></i><i></i><i></i><i></i><i></i></span><em id="listen-t">Ready</em></span>
+      <div class="who">
+        <button class="chip auto active" id="chip-auto" data-tip="Live mic: infer the speaker from what is said">Auto</button><button class="chip doc active" id="chip-doc">Physician</button><button class="chip pat" id="chip-pat">Patient</button>
+      </div>
+    </div>
+    <canvas id="wave"></canvas>
+    <div class="timeline" id="timeline">
+      <div class="tl-track" data-tip="Drag across the timeline to time-travel: see the note as it stood at any second"><div id="tl-turns"></div><div id="tl-ticks"></div><i id="playhead" hidden></i></div>
+      <div class="tl-ends"><span>00:00</span><span id="tl-end">00:20</span></div>
+    </div>
+    <div class="transcript" id="transcript"></div>
+    <button class="jump" id="jump" hidden>Latest ↓</button>
+    <div class="prompt" id="prompt" hidden>
+      <div class="pk"><i class="live-dot"></i>Your turn · you are the patient</div>
+      <p>Answer in your own words. You can add things out of order, like an old injury; the scribe will place them. Suggested:</p>
+      <p class="sug"></p>
+      <button class="btn sm" id="nextBtn">I'm done <kbd>N</kbd></button>
+    </div>
+  </section>
+
+  <section class="panel npanel">
+    <div class="dochead">
+      <div class="docmeta">
+        <div class="eyebrow"><span class="stamp" data-tip="All people and data in this prototype are fictional">Synthetic data</span>QME · Physical examination<span class="priorchip" id="priorchip" hidden></span></div>
+        <h1 id="doc-title">Lumbar spine</h1>
+        <div class="docline"><button class="chartchip" id="chartchip"></button> · Dr. A. Ruiz <span class="fict">(fictional)</span> · <span id="doc-date"></span></div>
+      </div>
+      <button class="cov" id="cov" data-tip="Exam completeness against the region template (I)">
+        <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="trk"/><circle cx="18" cy="18" r="15" class="arc" id="cov-arc"/></svg>
+        <span class="cv-n" id="cov-n">0%</span><span class="cv-l">complete<em id="cov-sub"></em></span>
+      </button>
+      <div class="bodymap" id="bodymap" aria-label="Body map"></div>
+      <div class="tally" id="tally"></div>
+      <div class="covpop" id="covpop" hidden></div>
+    </div>
+    <div class="replaybar" id="replaybar" hidden></div>
+    <div class="filterbar" id="filterbar" hidden></div>
+    <div class="note" id="note"></div>
+  </section>
+
+  <section class="panel rpanel" id="rpanel" aria-label="Draft report section">
+    <div class="ph">
+      <span class="pt" data-tip="Template prose from verified findings; nothing is paraphrased or inferred">Draft report</span>
+      <div class="who">
+        <button class="btn sm ghost" id="confirmAll" data-tip="Confirm every source-verified finding that has no review flag (Shift+Enter)">Confirm verified</button>
+        <button class="btn sm" id="copy">Copy</button>
+        <button class="btn sm" id="printBtn" data-tip="Save the report as a PDF (print layout with citations)">PDF</button>
+        <button class="btn sm seal-b" id="sign" data-tip="Physician signs; the visit is logged to the patient's chart with an integrity hash, ready for the next follow-up"></button>
+        <button class="btn sm ghost sq" id="closeReport" title="Close (G)">×</button>
+      </div>
+    </div>
+    <div class="rp" id="report-body"></div>
+  </section>
+</main>
+
+<div class="drawer" id="drawer">
+  <div class="dgrid">
+    <div class="stats">
+      <div class="dtitle">Director's cut <span>every event, as it happened</span></div>
+      <div class="stat"><div class="n" id="st-turns">0</div><div class="k">Turns</div></div>
+      <div class="stat"><div class="n" id="st-fields">0</div><div class="k">Fields</div></div>
+      <div class="stat"><div class="n" id="st-ver">0</div><div class="k">Verified</div></div>
+      <div class="stat"><div class="n" id="st-review">0</div><div class="k">Need review</div></div>
+      <div class="stat"><div class="n" id="st-corr">0</div><div class="k">Corrections</div></div>
+      <div class="stat"><div class="n" id="st-conf">0</div><div class="k">Contradictions</div></div>
+      <div class="stat"><div class="n" id="st-ms">–</div><div class="k">Extract / turn</div></div>
+      <div class="stat wide2"><div class="n" id="st-lat">–</div><div class="k">Speech → note p50 / p95</div></div>
+      <div class="stat wide chain"><div class="n" id="st-chain">–</div><div class="k" id="st-chain-n">Audit chain head (SHA-256)</div>
+        <div class="cbtns"><button class="btn sm" id="verifyChain">Verify chain</button><button class="btn sm ghost" id="tamper">Simulate tampering</button><button class="btn sm ghost" id="benchBtn"><span id="bench-anchor">Benchmark</span></button></div></div>
+    </div>
+    <div class="log" id="log"></div>
+  </div>
+</div>
+
+<div class="overlay" id="help" hidden>
+  <div class="sheet" role="dialog" aria-label="Keyboard shortcuts">
+    <h2>Keyboard</h2>
+    <div class="keys">
+      <div><kbd>J</kbd> <kbd>K</kbd></div><span>Next / previous field</span>
+      <div><kbd>Enter</kbd></div><span>Confirm field (clears review flags)</span>
+      <div><kbd>X</kbd></div><span>Reject field</span>
+      <div><kbd>Space</kbd></div><span>Replay the source moment</span>
+      <div><kbd>G</kbd></div><span>Draft report section</span>
+      <div><kbd>D</kbd></div><span>Director's cut: event log, audit chain</span>
+      <div><kbd>V</kbd></div><span>Provenance graph</span>
+      <div><kbd>I</kbd></div><span>Exam intelligence: gaps, asymmetries</span>
+      <div><span class="kd">drag</span></div><span>Timeline: time-travel the note</span>
+      <div><kbd>N</kbd></div><span>End your answer (role-play)</span>
+      <div><kbd>Tab</kbd></div><span>Switch speaker (live mic)</span>
+      <div><span class="kd">say</span></div><span>“Exam Room, what's missing / confirm all / open the report / sign the report”</span>
+      <div><kbd>Esc</kbd></div><span>Clear body-map filter, close panels</span>
+      <div><kbd>P</kbd></div><span>Guided tour (presenter mode; → advances)</span>
+      <div><kbd>B</kbd></div><span>Extraction benchmark</span>
+      <div><kbd>S</kbd></div><span>Exam summary</span>
+      <div><kbd>C</kbd></div><span>Patient charts: find a chart, visits, follow-up</span>
+      <div><kbd>H</kbd></div><span>Physician workspace: today, signatures, connections</span>
+      <div><kbd>W</kbd></div><span>Gesture control: palm = privacy pause · point = side · thumb = confirm / reject</span>
+      <div><kbd>Shift</kbd> <kbd>Enter</kbd></div><span>Confirm all source-verified findings</span>
+      <div><kbd>Ctrl</kbd> <kbd>K</kbd></div><span>Command bar: search findings, transcript, run anything</span>
+      <div><kbd>?</kbd></div><span>This sheet</span>
+    </div>
+    <p class="fine-note">Synthetic data only. Exam Room documents what was said and links it to the source; it does not diagnose, rate or give medical advice. No names or real identifiers are stored.</p>
+    <div hidden>
+    </div>
+  </div>
+</div>
+<div class="overlay graph" id="graph" hidden>
+  <div class="gsheet">
+    <div class="ghead"><b>Provenance graph</b><span id="gstats"></span>
+      <span class="glegend"><i class="lg-s"></i>source <i class="lg-c"></i>corrected from <i class="lg-r"></i>contradiction</span>
+      <button class="btn sm ghost sq" id="closeGraph" title="Close (Esc)">×</button></div>
+    <div class="gbody" id="gbody"></div>
+  </div>
+</div>
+<div class="overlay kbar" id="kbar" hidden>
+  <div class="kb" role="dialog" aria-label="Command bar">
+    <div class="kb-in"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2L13.5 13.5"/></svg>
+      <input id="kb-q" placeholder="Search findings and transcript, or run a command…" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div>
+    <div class="kb-list" id="kb-list"></div>
+    <div class="kb-f"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> run</span><span class="kb-n" id="kb-n"></span></div>
+  </div>
+</div>
+<div class="insp" id="insp" hidden></div>
+<div class="tourcard" id="tourcard" hidden></div>
+<div class="tip" id="tip"></div>
+<div class="toast" id="toast"></div>
+<script>/*EXTRACT*/</script>
+<script>/*SCRIPT*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
