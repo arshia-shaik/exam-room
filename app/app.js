@@ -1337,7 +1337,7 @@ const TOUR = [
   { sel: "#rpanel", t: "A draft that cites itself", b: "Template prose from verified findings only, a citation on every phrase. Impression, impairment, causation and apportionment stay blank for the physician.", go: () => toggleReport(true) },
   { sel: "#sign", t: "Reviewed, signed, logged to the chart", b: "The physician confirms the findings and resolves the flagged correction, then signs. The visit is logged to the patient's chart, so it opens there at the next follow-up.", go: async () => { confirmVerified(); await sleep(900); for (const f of liveFields().filter(needsReview)) { select(f.key, false); await sleep(700); f.status = "confirmed"; f.review = []; renderField(f); log("field.confirmed", f.label); } await sleep(500); signReport(); } },
   { sel: ".pt-card", t: "Logged to the chart, ready for the follow-up", b: "Each patient has a chart with a generated synthetic ID. Signed visits are logged there; the next follow-up opens the same chart and compares measured findings with the last visit. Search and sort to find any chart.", go: () => openPortal(), leave: () => document.querySelector(".overlay.portal")?.remove() },
-  { sel: "#handsbtn", t: "Hands-free while gloved", b: "Optional on-device hand tracking. Raise an open palm to pause recording for privacy, point left or right so an unsided measurement gets the right side (flagged for review), thumb up or down to confirm or reject. Press W to try it." },
+  { sel: "#handsbtn", t: "Hands-free while gloved", b: "Optional on-device hand tracking. Hold a closed fist to pause recording for privacy, point left or right so an unsided measurement gets the right side (flagged for review), thumb up or down to confirm or reject. Press W to try it." },
   { sel: null, t: "Exam Room", b: "The exam step of a medical-legal evaluation, done so that every line can be traced back to its source. Thank you.", last: true },
 ];
 function sweepReplay() {
@@ -1392,7 +1392,7 @@ async function renderHome() {
     ["Phone recorder", "Same link", "", "Open this page on your phone: it switches to a recorder layout. Phone ↔ laptop sync needs the hosted backend (roadmap)."],
     ["Speech → text", "Prototype", "", "Chrome's built-in speech recognition (cloud; synthetic data only). Production: on-device Whisper."],
     ["EHR hand-off", "Export ready", "ok", "FHIR R4 Bundle: Observation · DocumentReference · Provenance, with the audit-chain head."],
-    ["Gesture control", hands.on ? "On" : "Off", hands.on ? "ok" : "", "Hands-free while gloved: raise an open palm to pause recording for privacy, point left or right to set the side, thumb up or down to confirm or reject. On-device hand tracking.", "gest"],
+    ["Gesture control", hands.on ? "On" : "Off", hands.on ? "ok" : "", "Hands-free while gloved: hold a closed fist to pause recording for privacy, point left or right to set the side, thumb up or down to confirm or reject. On-device hand tracking.", "gest"],
     ["Storage", `${all.length} visit${all.length === 1 ? "" : "s"} · this browser`, "", "Charts and visits live in this browser only. Synthetic IDs; no names or identifiers."],
   ];
   $("#home").innerHTML = `<div class="hm">
@@ -1432,7 +1432,7 @@ async function renderHome() {
 // =====================================================================
 // Hands-free: on-device hand tracking (MediaPipe Hand Landmarker, loaded only when switched on)
 // Uses during an exam (gloved hands, patient on the table):
-//   open palm held still ~1 s  -> privacy pause / resume recording
+//   closed fist held ~1 s      -> privacy pause / resume recording (deliberate; an open hand is neutral)
 //   index finger pointing L/R  -> set the side for the next unsided measurements (flagged for review)
 //   thumb up / thumb down      -> confirm / reject the selected finding
 //   open-hand swipe            -> next / previous finding;  pinch -> replay the source
@@ -1448,12 +1448,12 @@ async function toggleHands() {
     if (!hands.lm) {
       const vision = await import(/* webpackIgnore: true */ MP + "/vision_bundle.mjs");
       const fs = await vision.FilesetResolver.forVisionTasks(MP + "/wasm");
-      const opts = d => ({ baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: d }, runningMode: "VIDEO", numHands: 1 });
+      const opts = d => ({ baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: d }, runningMode: "VIDEO", numHands: 1, minHandDetectionConfidence: 0.6, minHandPresenceConfidence: 0.6, minTrackingConfidence: 0.5 });
       try { hands.lm = await vision.HandLandmarker.createFromOptions(fs, opts("GPU")); } catch { hands.lm = await vision.HandLandmarker.createFromOptions(fs, opts("CPU")); }
     }
     hands.on = true; $("#handsbtn").classList.add("on"); $("#hand-st").textContent = "Show your hand";
     log("gestures.on", "on-device hand tracking (MediaPipe Hand Landmarker, 21 points per hand)");
-    toast("Gesture control on. Open palm held: privacy pause. Point left or right: set the side. Thumb up or down: confirm or reject.");
+    toast("Gesture control on. Hold a fist: privacy pause. Point left or right: set the side. Thumb up or down: confirm or reject. Open hand: swipe.");
     loopHands();
   } catch (e) {
     stopHands(); toast("Gesture control needs a camera and an internet connection for the hand model.");
@@ -1479,6 +1479,7 @@ function classifyHand(L) {
     const dx = ((1 - L[H.I_TIP].x) - (1 - L[H.I_MCP].x)) / scale, dy = (L[H.I_TIP].y - L[H.I_MCP].y) / scale;
     if (Math.abs(dx) > 0.55 && Math.abs(dx) > Math.abs(dy)) return dx < 0 ? "point-left" : "point-right";
   }
+  if (curled >= 4 && !thumbOut) return "fist";
   if (curled === 0) return "open";
   return "other";
 }
@@ -1488,11 +1489,13 @@ function fireGesture(g) {
   const label = GESTURE_LABEL[g];
   $("#hand-g").textContent = label; $("#hand-g").classList.remove("pop"); void $("#hand-g").offsetWidth; $("#hand-g").classList.add("pop");
   log("gesture." + g, label);
-  if (g === "pause" || g === "resume") return setPrivacy(g === "pause", "palm gesture");
+  if (g === "pause" || g === "resume") return S.running ? setPrivacy(g === "pause", "fist gesture") : gestureHint("Privacy pause works during an exam. Start one first.");
   if (g === "point-left" || g === "point-right" || g === "side-clear") return setSideHint(g === "side-clear" ? null : g.slice(6), "pointing gesture");
-  if (!S.selected && S.fields.size && g !== "pinch") move(1);
+  if (!S.fields.size && g !== "point-left" && g !== "point-right") return gestureHint("Recognized. Run an exam first: it acts on the findings in the note.");
+  if (!S.selected && g !== "next" && g !== "prev") { move(1); return gestureHint("Selected the first finding. Repeat the gesture to act on it."); }
   ({ up: () => S.selected && setStatus("confirmed"), down: () => S.selected && setStatus("rejected"), next: () => move(1), prev: () => move(-1), pinch: () => S.selected && playSource(S.fields.get(S.selected)) })[g]();
 }
+function gestureHint(m) { $("#hand-st").textContent = m; toast(m); }
 // ---------- privacy pause: nothing is transcribed or kept while paused ----------
 function setPrivacy(on, via) {
   if (!S.running) return toast("Privacy pause works during a session (it pauses recording and transcription).");
@@ -1528,21 +1531,21 @@ function loopHands() {
   g.strokeStyle = "#0070f3"; g.lineWidth = 2.5; g.beginPath(); for (const [a, b] of E) { const [x1, y1] = P(L[a]), [x2, y2] = P(L[b]); g.moveTo(x1, y1); g.lineTo(x2, y2); } g.stroke();
   g.fillStyle = "#fff"; for (const p of L) { const [x, y] = P(p); g.beginPath(); g.arc(x, y, 3.2, 0, 7); g.fill(); g.strokeStyle = "#0070f3"; g.lineWidth = 1.5; g.stroke(); }
   const pose = classifyHand(L);
-  $("#hand-st").textContent = { up: "Thumb up", down: "Thumb down", pinch: "Pinch", open: "Open palm: hold still to pause, swipe to move", "point-left": "Pointing left", "point-right": "Pointing right", other: "Tracking" }[pose];
+  $("#hand-st").textContent = { up: "Thumb up: hold to confirm", down: "Thumb down: hold to reject", pinch: "Pinch: hold to replay", fist: S.paused ? "Fist: hold to resume" : "Fist: hold to pause recording", open: "Open hand: swipe to move", "point-left": "Pointing left: hold to set side", "point-right": "Pointing right: hold to set side", other: "Hand found" }[pose];
   if (t < hands.cool) return;
   // swipe: an open hand moving fast across the frame (mirrored: moving right on screen = next)
   hands.hist.push({ t, x: 1 - L[0].x }); hands.hist = hands.hist.filter(h => t - h.t < 350);
   const h0 = hands.hist[0], dx = hands.hist.length > 3 ? hands.hist.at(-1).x - h0.x : 0;
   let fired = null;
-  const still = hands.hist.length > 3 && Math.abs(dx) < 0.03;
-  if (pose === "open" && Math.abs(dx) > 0.22) { fired = dx > 0 ? "next" : "prev"; hands.hold = null; }
-  else if (pose === "open" && still) { hands.hold = hands.hold?.p === "open" ? hands.hold : { p: "open", t }; if (t - hands.hold.t > 1000) fired = S.paused ? "resume" : "pause"; }
-  else if (["up", "down", "pinch", "point-left", "point-right"].includes(pose)) {
+  const NEED = { up: 450, down: 450, pinch: 450, "point-left": 650, "point-right": 650, fist: 1100 };
+  if (pose === "open" && hands.hist.length > 3 && Math.abs(dx) > 0.18) { fired = dx > 0 ? "next" : "prev"; hands.hold = null; }
+  else if (NEED[pose]) {
     hands.hold = hands.hold?.p === pose ? hands.hold : { p: pose, t };
-    if (t - hands.hold.t > (pose.startsWith("point") ? 550 : 380)) fired = pose.startsWith("point") && S.extractor.sideHint === pose.slice(6) ? "side-clear" : pose;
+    const k = Math.min(1, (t - hands.hold.t) / NEED[pose]); $("#hand-p").style.width = (k * 100).toFixed(0) + "%";
+    if (k >= 1) fired = pose === "fist" ? (S.paused ? "resume" : "pause") : pose.startsWith("point") && S.extractor.sideHint === pose.slice(6) ? "side-clear" : pose;
   }
-  else if (pose !== "open") hands.hold = null;
-  if (fired) { fireGesture(fired); hands.cool = t + (fired === "pause" || fired === "resume" ? 1800 : 1100); hands.hist = []; hands.hold = null; }
+  else { hands.hold = null; $("#hand-p").style.width = "0%"; }
+  if (fired) { fireGesture(fired); hands.cool = t + (fired === "pause" || fired === "resume" ? 1800 : 1100); hands.hist = []; hands.hold = null; $("#hand-p").style.width = "0%"; }
 }
 
 function reset() {
@@ -1771,6 +1774,8 @@ $("#chartsbtn").onclick = openPortal;
 $("#note").addEventListener("scroll", () => { $(".npanel").classList.toggle("compact", $("#note").scrollTop > 60); requestAnimationFrame(placeInspector); }, { passive: true });
 addEventListener("resize", placeInspector);
 document.addEventListener("mousedown", e => { if (!$("#insp").hidden && !e.target.closest("#insp, .field, .route, .tick, .cite, .cl, .kb, .gf")) closeInspector(); });
+addEventListener("beforeprint", () => { renderReport(); document.body.classList.add("printing"); });
+addEventListener("afterprint", () => document.body.classList.remove("printing"));
 $("#printBtn").onclick = () => { renderReport(); log("report.printed", S.signed ? "logged report" : "draft report"); window.print(); };
 $("#sign").innerHTML = SEAL_ICON + "Sign &amp; log"; $("#sign").onclick = signReport;
 $("#confirmAll").onclick = confirmVerified;

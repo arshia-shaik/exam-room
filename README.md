@@ -22,7 +22,7 @@ Deploys as-is to **GitHub Pages** or **Vercel** (framework: Other, no build comm
 1. **Open the chart.** Press `C` (Patient charts), or *Start visit* from today's schedule. Find the chart by its ID, or create a new synthetic one. Follow-ups open the same chart as the next visit.
 2. **Examine and talk normally.** Choose *Live mic* (or *Be the patient* to rehearse with a voiced physician). Exam Room transcribes, labels who is speaking, and places findings into the note as they're said, in any order.
 3. **Speak naturally, including corrections.** "Flexion forty… actually forty-five" updates the value and keeps the old one visible. "Scratch that" withdraws a finding. Short answers like "about a seven" land correctly because it tracks what was just asked.
-4. **Hands busy? Use gestures (optional).** Gloved, hands on the patient: raise an open palm to pause recording during a sensitive moment, point left or right so "flexion 110" gets the right side, thumb up or down to confirm or reject.
+4. **Hands busy? Use gestures (optional).** Gloved, hands on the patient: hold a closed fist to pause recording during a sensitive moment, point left or right so "flexion 110" gets the right side, thumb up or down to confirm or reject.
 5. **Watch what it flags, not what it decides.**
    - Amber: needs review (missing unit or side, corrected value, low confidence).
    - Red: history contradiction.
@@ -48,7 +48,7 @@ Deploys as-is to **GitHub Pages** or **Vercel** (framework: Other, no build comm
 | Report | Fixed templates over confirmed findings; nothing paraphrased |
 | Audit trail, sign & log | SHA-256 hash chain of every event (WebCrypto) |
 | Charts, visits | Browser `localStorage` (on this device only) |
-| Hands-free gestures (optional) | MediaPipe Hand Landmarker, on-device: open palm held still = privacy pause / resume · point left or right = set the side for unsided measurements (flagged for review) · thumb up / down = confirm / reject · open-hand swipe = next / previous finding · pinch = replay the source |
+| Hands-free gestures (optional) | MediaPipe Hand Landmarker, on-device: closed fist held ~1 s = privacy pause / resume · point left or right = set the side for unsided measurements (flagged for review) · thumb up / down = confirm / reject · open-hand swipe = next / previous finding · pinch = replay the source |
 | Phone | Same link; responsive recorder-first layout (no cross-device sync yet) |
 | Export | JSON, FHIR R4 Bundle (Observation + DocumentReference + Provenance), audit chain, PDF |
 

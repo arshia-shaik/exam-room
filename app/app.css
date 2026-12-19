@@ -1527,3 +1527,12 @@ body.paused .rec.on{background:var(--amber);border-color:var(--amber);animation:
 body.paused canvas#wave{opacity:.35}
 .sidechip{font:600 11.5px var(--sans);color:#0a3d91;background:var(--accent-t);border:1px solid #cfe3ff;border-radius:6px;padding:2px 8px;text-transform:capitalize;cursor:help}
 .btn.accent-tour{background:var(--accent-t);border-color:#cfe3ff;color:#0a3d91}.btn.accent-tour:hover:not(:disabled){border-color:var(--accent);background:var(--accent-t)}
+
+/* ===== v15: gesture hold progress, robust print ===== */
+.hb-p{height:3px;margin:6px 10px 4px;background:var(--sunk);border-radius:3px;overflow:hidden}
+.hb-p i{display:block;height:100%;width:0;background:var(--accent);transition:width .08s linear}
+@media print{
+  .home,.handbox,.insp,.flyer{display:none!important}
+  body.at-home .main,.main{visibility:visible!important}
+  .rp:empty::after{content:"No report yet: run an exam first."}
+}
